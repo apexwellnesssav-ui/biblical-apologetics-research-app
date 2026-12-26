@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Apologetics companion</title>
+<title>Rationem</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="A study app for Christian apologetics. Ask a question and it sets out the main theological positions, with a side panel of less accepted views and a menu of arguments for and against each one. Answers cite passages from a built-in library of 61 public-domain works by apologists and critics, which can also be searched and read. Glowing stained-glass windows for each age of the church, on deep indigo and white, like a debate handbook or theology reference tool.">
+<meta name="claude:search" content="Rationem is a study app for Christian apologetics, named from 1 Peter 3:15 in Latin. Ask a question and it sets out the main theological positions, with a side panel of less accepted views and a menu of arguments for and against each one. Answers cite passages from a built-in library of 61 public-domain works by apologists and critics, which can also be searched and read. Glowing stained-glass windows for each age of the church, on deep indigo and white, like a debate handbook or theology reference tool.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--ink:light-dark(#14172a,#eceefa);--mute:light-dark(#555a75,#a9afce);--line:light-dark(#d5d8e6,#30354f);--blue:#26257e;--link:light-dark(#2b34a6,#a4b8ff);--red:light-dark(#b8261a,#ff8d7e);--wine:#641232;--soft:light-dark(#f1f3fb,#191d30)}
@@ -18,6 +18,7 @@ button{cursor:pointer;min-height:44px;border-radius:6px;border:1px solid var(--l
 header{position:relative;background:radial-gradient(ellipse at 78% 30%,#3b2a86 0,transparent 55%),radial-gradient(ellipse at 10% 110%,#7a1740 0,transparent 45%),#141238;color:#fff;padding:16px max(4vw,16px) 46px;overflow:hidden}
 .strip{position:absolute;left:0;bottom:0;width:100%;height:18px;display:block}
 .ic{width:21px;height:21px;flex:none;vertical-align:-4px}
+.top .nm b{display:block;font-size:30px;line-height:1.05}.nm small{display:block;font-size:14px;line-height:1.3;color:#d5d2f2}
 .brand{display:flex;align-items:center;gap:10px}.rose{width:44px;height:44px;display:block}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px;align-items:center;margin-top:14px}
 .arcade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
@@ -104,7 +105,7 @@ a{color:var(--link)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><div class="in">
-<div class="top"><span class="brand"><span id="logo"></span><b>Apologetics companion</b></span><nav aria-label="Pages"><a href="#ask" id="n-ask">Ask</a><a href="#library" id="n-library">Library</a><a href="#saved" id="n-saved">Saved</a></nav></div>
+<div class="top"><span class="brand"><span id="logo"></span><span class="nm"><b>Rationem</b><small>A reason for the hope within you · 1 Peter 3:15</small></span></span><nav aria-label="Pages"><a href="#ask" id="n-ask">Ask</a><a href="#library" id="n-library">Library</a><a href="#saved" id="n-saved">Saved</a></nav></div>
 <div id="askbox" class="hero"><div><h1>What question about the faith do you want to work through?</h1>
 <form class="q" id="qf"><textarea id="q" rows="2" maxlength="600" aria-label="Your question" placeholder="For example: Is there good evidence that Jesus rose from the dead?"></textarea><button class="go" id="go">Ask</button></form>
 <div class="chips" id="starters"></div></div>

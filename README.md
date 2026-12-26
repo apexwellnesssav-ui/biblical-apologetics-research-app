@@ -1,4 +1,8 @@
-# Biblical apologetics research app
+# Rationem
+
+*A reason for the hope within you · 1 Peter 3:15*
+
+A biblical apologetics research app. The name is the Latin word for "a reason" in 1 Peter 3:15.
 
 Ask a question about the Christian faith and see the well-established positions, a side panel of less accepted views, and the arguments for and against each one. Answers cite passages from a library of 61 public-domain works by apologists and critics.
 
