@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apologetics companion</title>
+<meta name="claude:search" content="A study app for Christian apologetics. Ask a question and it sets out the main theological positions, with a side panel of less accepted views and a menu of arguments for and against each one. Answers cite passages from a built-in library of 61 public-domain works by apologists and critics, which can also be searched and read. Blue, white and dark red, like a debate handbook or theology reference tool.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--ink:light-dark(#14172a,#eceefa);--mute:light-dark(#555a75,#a9afce);--line:light-dark(#d5d8e6,#30354f);--blue:#1b3a9c;--link:light-dark(#1b3a9c,#a4b8ff);--red:light-dark(#b8261a,#ff8d7e);--wine:#641232;--soft:light-dark(#f1f3fb,#191d30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;line-height:1.1;margin:0;font-weight:700;text-wrap:balance}
+p{margin:0 0 .8em;max-width:68ch}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:6px;border:1px solid var(--line);background:none;padding:8px 14px}
+:focus-visible{outline:3px solid #f0a08f;outline-offset:2px}
+[hidden]{display:none!important}
+header{background:var(--blue);color:#fff;padding:20px max(4vw,16px) 28px}
+.in{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between}
+.top b{font:700 21px Alegreya,Georgia,serif}
+nav a{display:inline-block;color:#fff;text-decoration:none;padding:10px 12px;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:#ff9c8c;font-weight:700}
+#askbox h1{font-size:clamp(30px,5vw,46px);margin:22px 0 14px}
+form.q{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+form.q textarea,form.q input{flex:1 1 300px;background:#fff;color:#14172a;border:0;border-radius:6px;padding:13px 14px;font-size:18px;resize:vertical}
+.go{background:#e0402c;border-color:#e0402c;color:#fff;font-weight:700;padding:10px 24px}
+.go:disabled{opacity:.6}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{color:inherit;border-color:currentColor;border-radius:22px;text-align:left}
+header .chips button{border-color:#8ea3ea}
+main{padding:0 max(4vw,16px)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:44px;max-width:1240px;margin:0 auto}
+.cols.solo{grid-template-columns:minmax(0,1fr)}
+#main{padding:30px 0 60px}
+#main>h2{font-size:clamp(28px,4vw,38px);margin:4px 0 6px}
+.asked{color:var(--mute);margin-bottom:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.note{color:var(--mute);font-size:15px}
+.lead p{font-size:19px;max-width:64ch}
+section.sec>h3{font-size:23px;margin:26px 0 4px}
+.view{border-top:1px solid var(--line);padding:20px 0 14px}
+.view h4{font:700 23px/1.15 Alegreya,Georgia,serif;margin:0 0 4px}
+.st{font-weight:700;color:var(--link)}
+.held{color:var(--mute);margin:0 0 8px}
+.trad{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 10px;font-size:15px}
+.trad b{font-weight:700}
+.trad i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid currentColor;margin-right:6px;vertical-align:-1px}
+.trad .holds i{background:currentColor}.trad .divided i{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+details.fa>summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--link);color:var(--link);border-radius:6px;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+details.fa>summary::after{content:"+";font-size:20px;line-height:1}details.fa[open]>summary::after{content:"–"}
+.pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px 28px;margin:14px 0 6px}
+.pc h5{margin:0 0 6px;font-size:18px}.pc .f h5{color:var(--link)}.pc .g h5{color:var(--red)}
+.pc p{margin:0 0 12px}
+.pc p b{display:block}
+.c{min-height:0;padding:0 6px;margin:0 1px;border:0;border-radius:4px;background:var(--soft);color:var(--link);font-size:14px;font-weight:700;line-height:1.5;vertical-align:1px}
+.vs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 10px;font-size:16px}
+.vs button{border:0;padding:6px 0;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.unv{text-decoration:underline dotted var(--red);text-underline-offset:4px}
+aside{background:var(--wine);color:#fff;padding:30px 24px 60px;margin-right:calc(-1*max(4vw,16px));--line:#93506a;--link:#ffd0c8;--red:#ffb3a6;--mute:#e6c3cf;--soft:#7f2a4a}
+aside .hd{display:flex;justify-content:space-between;gap:10px;align-items:start}
+aside h2{font-size:27px}
+aside .pc{grid-template-columns:1fr}
+@media(min-width:1310px){aside{margin-right:calc(-1*(100vw - 1240px)/2 + 0px);padding-right:max(24px,calc((100vw - 1240px)/2))}}
+@media(max-width:959px){.cols{grid-template-columns:minmax(0,1fr)}aside{position:fixed;inset:0 0 0 auto;width:min(420px,100%);margin:0;overflow-y:auto;z-index:5;box-shadow:-8px 0 40px #0007;visibility:hidden;transform:translateX(100%);transition:transform .2s,visibility .2s}aside.open{visibility:visible;transform:none}}
+@media(max-width:600px){#starters{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 8px}#starters button{flex:none}.go{flex:1}}
+.sidebtn{background:var(--wine);border-color:var(--wine);color:#fff;font-weight:700}
+#library,#saved{max-width:1240px;margin:0 auto;padding:30px 0 60px}
+#library h2,#saved h2{font-size:34px;margin-bottom:8px}
+#library form.q input{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.filters button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.works{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));column-gap:32px}
+.row{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0}
+.row b{display:block;font:700 19px/1.2 Alegreya,Georgia,serif}.row span{color:var(--mute);font-size:15px}
+.row:hover b{color:var(--link)}
+.tag-c{color:var(--red)!important}
+.savedrow{display:flex;gap:10px;border-top:1px solid var(--line)}.savedrow .row{border:0;flex:1}.savedrow>button:last-child{align-self:center}
+dialog{border:0;border-radius:10px;padding:0;width:min(720px,calc(100vw - 24px));max-height:min(86vh,860px);background:var(--bg);color:var(--ink);box-shadow:0 20px 80px #0009}
+dialog::backdrop{background:#070a1899}
+.dh{position:sticky;top:0;background:var(--blue);color:#fff;padding:16px 20px;display:flex;gap:12px;justify-content:space-between;align-items:start}
+.dh button{border-color:#8ea3ea;flex:none}.dh h2{font-size:23px}.dh p{margin:3px 0 0;color:#d6defc;font-size:15px}
+.db{padding:18px 20px;font:500 18px/1.6 Alegreya,Georgia,serif}
+.df{padding:0 20px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:16px}
+a{color:var(--link)}
+.err{border:2px solid var(--red);border-radius:6px;padding:14px 16px;margin:0 0 18px}
+.busy::before{content:"";display:inline-block;width:14px;height:14px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:10px;vertical-align:-1px;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="in">
+<div class="top"><b>Apologetics companion</b><nav aria-label="Pages"><a href="#ask" id="n-ask">Ask</a><a href="#library" id="n-library">Library</a><a href="#saved" id="n-saved">Saved answers</a></nav></div>
+<div id="askbox"><h1>What question about the faith do you want to work through?</h1>
+<form class="q" id="qf"><textarea id="q" rows="2" maxlength="600" aria-label="Your question" placeholder="For example: Is there good evidence that Jesus rose from the dead?"></textarea><button class="go" id="go">Ask</button></form>
+<div class="chips" id="starters"></div></div>
+</div></header>
+<main>
+<div class="cols" id="ask"><div id="main" aria-live="off"></div><aside id="side" aria-label="Less accepted views"></aside></div>
+<div id="library" hidden></div><div id="saved" hidden></div>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><div><h2 id="dt"></h2><p id="ds"></p></div><button id="dx">Close</button></div><div class="db" id="dbody"></div><div class="df" id="dfoot"></div></dialog>
+<script src="text.js"></script>
+<script src="app.js"></script>
+</body></html>
