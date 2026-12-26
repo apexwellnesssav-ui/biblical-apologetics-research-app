@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Apologetics companion</title>
-<meta name="claude:search" content="A study app for Christian apologetics. Ask a question and it sets out the main theological positions, with a side panel of less accepted views and a menu of arguments for and against each one. Answers cite passages from a built-in library of 61 public-domain works by apologists and critics, which can also be searched and read. Blue, white and dark red, like a debate handbook or theology reference tool.">
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:search" content="A study app for Christian apologetics. Ask a question and it sets out the main theological positions, with a side panel of less accepted views and a menu of arguments for and against each one. Answers cite passages from a built-in library of 61 public-domain works by apologists and critics, which can also be searched and read. Glowing stained-glass windows for each age of the church, on deep indigo and white, like a debate handbook or theology reference tool.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--ink:light-dark(#14172a,#eceefa);--mute:light-dark(#555a75,#a9afce);--line:light-dark(#d5d8e6,#30354f);--blue:#1b3a9c;--link:light-dark(#1b3a9c,#a4b8ff);--red:light-dark(#b8261a,#ff8d7e);--wine:#641232;--soft:light-dark(#f1f3fb,#191d30)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--ink:light-dark(#14172a,#eceefa);--mute:light-dark(#555a75,#a9afce);--line:light-dark(#d5d8e6,#30354f);--blue:#26257e;--link:light-dark(#2b34a6,#a4b8ff);--red:light-dark(#b8261a,#ff8d7e);--wine:#641232;--soft:light-dark(#f1f3fb,#191d30)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
@@ -14,19 +15,33 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:6px;border:1px solid var(--line);background:none;padding:8px 14px}
 :focus-visible{outline:3px solid #f0a08f;outline-offset:2px}
 [hidden]{display:none!important}
-header{background:var(--blue);color:#fff;padding:20px max(4vw,16px) 28px}
+header{position:relative;background:radial-gradient(ellipse at 78% 30%,#3b2a86 0,transparent 55%),radial-gradient(ellipse at 10% 110%,#7a1740 0,transparent 45%),#141238;color:#fff;padding:16px max(4vw,16px) 46px;overflow:hidden}
+.strip{position:absolute;left:0;bottom:0;width:100%;height:18px;display:block}
+.ic{width:21px;height:21px;flex:none;vertical-align:-4px}
+.brand{display:flex;align-items:center;gap:10px}.rose{width:44px;height:44px;display:block}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px;align-items:center;margin-top:14px}
+.arcade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+.arcade a{color:#fff;text-decoration:none;text-align:center;font-size:15px;line-height:1.25;border-radius:8px}
+.arcade svg{width:100%;height:auto;display:block;margin-bottom:8px;transition:transform .2s}.arcade a:hover svg{transform:translateY(-4px)}
+.arcade b{display:block;font:700 17px/1.2 Alegreya,Georgia,serif}.arcade span{color:#c9c6ea}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0 0 22px;padding:16px 0;border-block:1px solid var(--line)}
+.steps div{display:flex;gap:10px;font-size:15px;line-height:1.35;color:var(--mute)}.steps b{display:block;color:var(--ink);font-size:16px}.steps .ic{width:28px;height:28px;color:var(--red)}
+.wait{display:flex;align-items:center;gap:16px;margin:0 0 20px;font-size:18px}.wait .rose{width:76px;height:76px}.wait .pt{animation:lit 2.4s linear infinite;animation-delay:calc(var(--i)*.2s)}
+@keyframes lit{0%,60%,100%{opacity:.25}20%{opacity:1}}
 .in{max-width:1240px;margin:0 auto}
 .top{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between}
 .top b{font:700 21px Alegreya,Georgia,serif}
-nav a{display:inline-block;color:#fff;text-decoration:none;padding:10px 12px;border-bottom:3px solid transparent}
+nav a{display:inline-flex;gap:7px;align-items:center;color:#fff;text-decoration:none;padding:10px 12px;border-bottom:3px solid transparent}
 nav a[aria-current]{border-color:#ff9c8c;font-weight:700}
-#askbox h1{font-size:clamp(30px,5vw,46px);margin:22px 0 14px}
+#askbox h1{font-size:clamp(30px,3.7vw,46px);margin:0 0 16px}
 form.q{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
 form.q textarea,form.q input{flex:1 1 300px;background:#fff;color:#14172a;border:0;border-radius:6px;padding:13px 14px;font-size:18px;resize:vertical}
+.go,.bar button,.vs button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.pc h5{display:flex;gap:7px;align-items:center}
 .go{background:#e0402c;border-color:#e0402c;color:#fff;font-weight:700;padding:10px 24px}
 .go:disabled{opacity:.6}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.chips button{color:inherit;border-color:currentColor;border-radius:22px;text-align:left}
+.chips button{display:inline-flex;align-items:center;gap:8px;color:inherit;border-color:currentColor;border-radius:22px;text-align:left}
 header .chips button{border-color:#8ea3ea}
 main{padding:0 max(4vw,16px)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:44px;max-width:1240px;margin:0 auto}
@@ -57,13 +72,13 @@ details.fa>summary::after{content:"+";font-size:20px;line-height:1}details.fa[op
 .vs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 10px;font-size:16px}
 .vs button{border:0;padding:6px 0;color:var(--link);text-decoration:underline;text-underline-offset:3px}
 .unv{text-decoration:underline dotted var(--red);text-underline-offset:4px}
-aside{background:var(--wine);color:#fff;padding:30px 24px 60px;margin-right:calc(-1*max(4vw,16px));--line:#93506a;--link:#ffd0c8;--red:#ffb3a6;--mute:#e6c3cf;--soft:#7f2a4a}
+aside{position:relative;background:radial-gradient(ellipse at 90% 0,#a02349 0,transparent 420px),var(--wine);color:#fff;padding:30px 24px 60px;margin-right:calc(-1*max(4vw,16px));--line:#93506a;--link:#ffd0c8;--red:#ffb3a6;--mute:#e6c3cf;--soft:#7f2a4a}
 aside .hd{display:flex;justify-content:space-between;gap:10px;align-items:start}
-aside h2{font-size:27px}
+aside h2{font-size:27px}aside .hd .rose{width:54px;height:54px;flex:none}aside .hd h2{flex:1;align-self:center}
 aside .pc{grid-template-columns:1fr}
 @media(min-width:1310px){aside{margin-right:calc(-1*(100vw - 1240px)/2 + 0px);padding-right:max(24px,calc((100vw - 1240px)/2))}}
-@media(max-width:959px){.cols{grid-template-columns:minmax(0,1fr)}aside{position:fixed;inset:0 0 0 auto;width:min(420px,100%);margin:0;overflow-y:auto;z-index:5;box-shadow:-8px 0 40px #0007;visibility:hidden;transform:translateX(100%);transition:transform .2s,visibility .2s}aside.open{visibility:visible;transform:none}}
-@media(max-width:600px){#starters{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 8px}#starters button{flex:none}.go{flex:1}}
+@media(max-width:959px){.hero{grid-template-columns:minmax(0,1fr);gap:18px}.arcade{order:-1;max-width:560px;margin:0 auto;width:100%}.cols{grid-template-columns:minmax(0,1fr)}aside{position:fixed;inset:0 0 0 auto;width:min(420px,100%);margin:0;overflow-y:auto;z-index:5;box-shadow:-8px 0 40px #0007;visibility:hidden;transform:translateX(100%);transition:transform .2s,visibility .2s}aside.open{visibility:visible;transform:none}}
+@media(max-width:600px){.arcade{gap:7px}.arcade span{display:none}.arcade b{font-size:14px}.steps{grid-template-columns:minmax(0,1fr);gap:12px}nav a{padding:10px 8px}nav{margin-left:-8px}#starters{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 8px}#starters button{flex:none}.go{flex:1}}
 .sidebtn{background:var(--wine);border-color:var(--wine);color:#fff;font-weight:700}
 #library,#saved{max-width:1240px;margin:0 auto;padding:30px 0 60px}
 #library h2,#saved h2{font-size:34px;margin-bottom:8px}
@@ -89,16 +104,18 @@ a{color:var(--link)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><div class="in">
-<div class="top"><b>Apologetics companion</b><nav aria-label="Pages"><a href="#ask" id="n-ask">Ask</a><a href="#library" id="n-library">Library</a><a href="#saved" id="n-saved">Saved answers</a></nav></div>
-<div id="askbox"><h1>What question about the faith do you want to work through?</h1>
+<div class="top"><span class="brand"><span id="logo"></span><b>Apologetics companion</b></span><nav aria-label="Pages"><a href="#ask" id="n-ask">Ask</a><a href="#library" id="n-library">Library</a><a href="#saved" id="n-saved">Saved</a></nav></div>
+<div id="askbox" class="hero"><div><h1>What question about the faith do you want to work through?</h1>
 <form class="q" id="qf"><textarea id="q" rows="2" maxlength="600" aria-label="Your question" placeholder="For example: Is there good evidence that Jesus rose from the dead?"></textarea><button class="go" id="go">Ask</button></form>
 <div class="chips" id="starters"></div></div>
-</div></header>
+<div class="arcade" id="arcade" aria-label="Browse the library by age"></div></div>
+</div><span id="strip"></span></header>
 <main>
 <div class="cols" id="ask"><div id="main" aria-live="off"></div><aside id="side" aria-label="Less accepted views"></aside></div>
 <div id="library" hidden></div><div id="saved" hidden></div>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><div><h2 id="dt"></h2><p id="ds"></p></div><button id="dx">Close</button></div><div class="db" id="dbody"></div><div class="df" id="dfoot"></div></dialog>
 <script src="text.js"></script>
+<script src="glass.js"></script>
 <script src="app.js"></script>
 </body></html>

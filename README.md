@@ -6,7 +6,7 @@ The app runs as a page on claude.ai, which provides the live answers, saved answ
 
 ## What is here
 
-- `site/`: the app (`index.html`, `app.js`, `text.js`)
+- `site/`: the app (`index.html`, `app.js`, `text.js`), its stained-glass artwork and icons (`glass.js`) and the link preview picture (`thumb.png`)
 - `build/build.js`: turns the books into the searchable library
 - `build/books.tsv` and `build/fetch.sh`: the book list and the script that downloads it
 - `build/example.json`: the example answer shown when the app opens

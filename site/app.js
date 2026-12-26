@@ -1,8 +1,13 @@
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-const STARTERS=["Is there good evidence that Jesus rose from the dead?","Can the New Testament documents be trusted?","Does the universe need a creator?","Is Jesus the only way to God?","Are miracles believable?","How can three be one in the Trinity?"];
-$("starters").innerHTML=STARTERS.map(s=>`<button type="button" data-ask="${esc(s)}">${esc(s)}</button>`).join("");
+const ic=GL.icon,STARTERS=["Is there good evidence that Jesus rose from the dead?","tomb","Can the New Testament documents be trusted?","scroll","Does the universe need a creator?","star","Is Jesus the only way to God?","door","Are miracles believable?","flame","How can three be one in the Trinity?","tri"];
+$("starters").innerHTML=STARTERS.map((s,i)=>i%2?"":`<button type="button" data-ask="${esc(s)}">${ic(STARTERS[i+1])}${esc(s)}</button>`).join("");
+$("logo").innerHTML=GL.rose();$("strip").innerHTML=GL.strip();
+const AGES=[["early","Early church","100s to 400s"],["medieval","Medieval","700s to 1200s"],["reform","Reformation","1500s to 1600s"],["modern","Modern","1700s to 1930s"]];
+$("arcade").innerHTML=AGES.map(([k,t,d])=>`<a href="#library" data-age="${t}" title="Browse ${t} works">${GL.ART[k]()}<b>${t}</b><span>${d}</span></a>`).join("");
+for(const [i,n] of [["n-ask","ask"],["n-library","lib"],["n-saved","save"]])$(i).insertAdjacentHTML("afterbegin",ic(n));
+$("go").insertAdjacentHTML("beforeend",ic("send"));
 
 // ---------- library data ----------
 const cache={},get=u=>cache[u]??=fetch(u).then(r=>{if(!r.ok)throw Error(u+" "+r.status);return r.json()}).catch(e=>{delete cache[u];throw e});
@@ -50,34 +55,34 @@ function rich(s,done){
 }
 const LAB={holds:"generally holds",divided:"divided",rejects:"generally rejects"};
 function viewHTML(v,k,done){
-  const pc=(a,c,t)=>`<div class="${c}"><h5>${t}</h5>${a.map(([h,b])=>`<p>${h?`<b>${rich(h,done)}</b>`:""}${rich(b,done)}</p>`).join("")||"<p>Not given yet.</p>"}</div>`;
+  const pc=(a,c,t)=>`<div class="${c}"><h5>${ic(c==="f"?"shield":"scale")}${t}</h5>${a.map(([h,b])=>`<p>${h?`<b>${rich(h,done)}</b>`:""}${rich(b,done)}</p>`).join("")||"<p>Not given yet.</p>"}</div>`;
   return `<article class="view"><h4>${esc(v.name)}</h4>${v.standing?`<div class="st">${esc(v.standing)}</div>`:""}${v.held?`<p class="held">${rich(v.held,done)}</p>`:""}
   ${v.trad.length?`<div class="trad">${v.trad.map(([a,b])=>{const c=/hold|yes/i.test(b)?"holds":/reject|no\b/i.test(b)?"rejects":"divided";return `<span class="${c}"><i></i><b>${esc(a)}</b> ${LAB[c]}</span>`}).join("")}</div>`:""}
   ${v.about.map(p=>`<p>${rich(p,done)}</p>`).join("")}
-  ${v.for.length||v.against.length?`<details class="fa" data-k="${k}" ${S.open.has(k)?"open":""}><summary>Arguments for and against</summary><div class="pc">${pc(v.for,"f","For")}${pc(v.against,"g","Against")}</div></details>`:""}
-  ${v.verse.length?`<div class="vs">${v.verse.map(x=>`<button data-verse="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:""}</article>`;
+  ${v.for.length||v.against.length?`<details class="fa" data-k="${k}" ${S.open.has(k)?"open":""}><summary>${ic("scale")}Arguments for and against</summary><div class="pc">${pc(v.for,"f","For")}${pc(v.against,"g","Against")}</div></details>`:""}
+  ${v.verse.length?`<div class="vs">${v.verse.map(x=>`<button data-verse="${esc(x)}">${ic("bible")}${esc(x)}</button>`).join("")}</div>`:""}</article>`;
 }
 function draw(){
   const c=S.cur;if(!c)return;const A=parse(c.a),B=parse(c.b),da=c.stage==="done"||c.aDone,dbn=c.stage==="done"||c.bDone;
   const n=B.views.length;
   $("main").innerHTML=`${c.err?`<div class="err">${esc(c.err)}${c.retry?` <button data-ask="${esc(c.q)}">Try again</button>`:""}</div>`:""}
   <h2>${esc(A.title||c.q)}</h2>${A.title?`<p class="asked">You asked: ${esc(c.q)}</p>`.replace("You asked",c.example?"Example question":"You asked"):""}
-  <div class="bar"><button class="sidebtn" id="sidebtn">${$("ask").classList.contains("solo")||innerWidth<960?"Show":"Hide"} less accepted views${n?` (${n})`:""}</button>${da&&dbn&&c.a?`<button id="word">Word cheat sheet</button>`:""}${S.busy?`<button id="stop">Stop</button>`:""}</div>
-  ${c.status?`<p class="busy" role="status">${esc(c.status)}</p>`:""}
-  ${c.example?`<p class="note">This example was written in advance from the library. Ask your own question above for a live answer.</p>`:""}
+  <div class="bar"><button class="sidebtn" id="sidebtn">${ic("fork")}${$("ask").classList.contains("solo")||innerWidth<960?"Show":"Hide"} less accepted views${n?` (${n})`:""}</button>${da&&dbn&&c.a?`${S.nodl?"":`<button id="word">${ic("doc")}Word cheat sheet</button>`}<button id="copy">${ic("copy")}Copy text</button>`:""}${S.busy?`<button id="stop">Stop</button>`:""}</div>
+  ${c.status?`<div class="wait" role="status">${GL.rose()}<span>${esc(c.status)}</span></div>`:""}
+  ${c.example?`<div class="steps"><div>${ic("ask")}<span><b>Ask anything</b>Type a question or tap one above.</span></div><div>${ic("scale")}<span><b>Weigh each view</b>Open the arguments for and against.</span></div><div>${ic("lib")}<span><b>Check the source</b>Tap a number to read the original passage.</span></div></div><p class="note">Below is an example written in advance. Ask your own question for a live answer.</p>`:""}
   <div class="lead">${A.answer.map(p=>`<p>${rich(p,da)}</p>`).join("")}</div>
   ${A.views.length?`<section class="sec"><h3>Well-established positions</h3>${A.views.map((v,i)=>viewHTML(v,"a"+i,da)).join("")}</section>`:""}
   ${c.hits?`<section class="sec"><h3>Closest passages in the library</h3>${c.hits.map(p=>`<button class="row" data-pid="${p.id}"><b>${esc(p.w.a)}, ${esc(p.w.t)}</b><span>${esc(p.t.slice(0,220))}…</span></button>`).join("")}</section>`:""}
   ${da&&A.next.length?`<section class="sec"><h3>Go further</h3><div class="chips">${A.next.map(x=>`<button data-ask="${esc(x)}" data-ctx="1">${esc(x)}</button>`).join("")}</div></section>`:""}
   ${da&&c.a?`<p class="note" style="margin-top:22px">Numbered marks open the exact passage in the library. Statements without a number, including those about living or recent writers, come from Claude’s general knowledge, so check them before you quote them. The tradition labels are broad summaries.</p>`:""}`;
-  $("side").innerHTML=`<div class="hd"><h2>Less accepted views</h2><button id="sidex">Close</button></div><p class="note">Minority, disputed or rejected positions you may meet, with the case for and against each.</p>
+  $("side").innerHTML=`<div class="hd">${GL.rose()}<h2>Less accepted views</h2><button id="sidex">Close</button></div><p class="note">Minority, disputed or rejected positions you may meet, with the case for and against each.</p>
   ${c.bErr?`<p>${esc(c.bErr)}</p>`:""}${n?B.views.map((v,i)=>viewHTML(v,"b"+i,dbn)).join(""):S.busy?`<p class="busy">Working on these</p>`:c.bErr?"":"<p>None to show for this question.</p>"}`;
 }
 let timer=0;const drawSoon=()=>{timer||=setTimeout(()=>{timer=0;draw()},180)};
 
 // ---------- asking ----------
 let sampleP,dlP,dbP;const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
-sampleP=use("sample");dlP=use("downloads");
+sampleP=use("sample");dlP=use("downloads");dlP.then(d=>{if(!d){S.nodl=true;if(!S.busy)draw()}});
 dbP=(async()=>{const [db,user]=await Promise.all([use("db"),use("user")]);const id=await user?.id?.();return db&&id?db.collection("data/users/"+id):null})().catch(()=>null);
 const RULES=`You are the research engine inside a Christian apologetics study app. The reader wants to understand positions and be ready to discuss them honestly.
 Rules:
@@ -114,7 +119,7 @@ async function ask(q,ctx){
     }catch(e){if(e?.code==="not_granted"||e?.code==="rate_limited"||ac.signal.aborted)throw e}}
     const [ap,cr,mi]=await Promise.all([gather(k.apologists,"a",16),gather(k.critics,"c",8),gather(k.minority,"h",6)]);
     const ids=[...ap,...cr,...mi],ps=await Promise.all(ids.map(passage));if(!live())return;
-    if(!sample){c.err="Live answers need the Claude app or claude.ai with you signed in. The library still works, so here are the passages that fit your question best.";c.hits=ps.slice(0,16);c.bErr="Live answers are not available here.";return}
+    if(!sample){c.err="To get a written answer, sign in to Claude (a free account is fine), then open this link again. Until then, here are the library passages that fit your question best.";c.hits=ps.slice(0,16);c.bErr="Live answers are not available here.";return}
     c.src=ids;c.status="Reading the sources and writing";draw();
     const head=`${RULES}\n\nLIBRARY PASSAGES\n${srcText(ps)}\n\nQUESTION: ${q}${prev?`\n(This follows the earlier question “${prev.q}”, which covered: ${prev.t}.)`:""}\n\n`;
     const on=f=>({signal:ac.signal,modelTier:"complex",onText:({text})=>{if(live()&&/@\w/.test(text)){c[f]=text;c.status="Writing";drawSoon()}}});
@@ -153,16 +158,16 @@ async function show(d,example){S.abort?.abort();S.busy=false;$("go").disabled=fa
   const c=S.cur;try{const ps=await Promise.all(c.src.map(passage));if(S.cur===c){S.corpus=ps.map(p=>norm(p.t)).join(" | ");draw()}}catch{}}
 
 // ---------- library page ----------
-let filt="*",libBuilt=false;const KIND={a:"Apologists",h:"Minority voices",c:"Critics"};
+let filt="*",age="",libBuilt=false;const KIND={a:"Apologists",h:"Minority voices",c:"Critics"};
 async function drawLibrary(){
   if(libBuilt)return;const el=$("library");el.innerHTML=`<p class="busy">Opening the library</p>`;
   try{const m=await META();libBuilt=true;
   el.innerHTML=`<h2>Library</h2><p>${m.works.length} public-domain works in ${m.n.toLocaleString()} passages, from the second century to the 1930s. Critics are included so that objections come from the people who made them.</p>
-  <form class="q" id="lf"><input id="lq" type="search" aria-label="Search the library" placeholder="Search every passage, such as empty tomb witnesses"><button class="go">Search</button></form>
-  <div class="filters" role="group" aria-label="Show">${[["*","All"],...Object.entries(KIND)].map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===filt}">${t}</button>`).join("")}</div><div id="lres"></div>`;
+  <form class="q" id="lf"><input id="lq" type="search" aria-label="Search the library" placeholder="Search every passage, such as empty tomb witnesses"><button class="go">${ic("search")}Search</button></form>
+  <div class="filters" role="group" aria-label="Show">${[["*","All"],...Object.entries(KIND)].map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===filt}">${t}</button>`).join("")}</div><div class="filters" role="group" aria-label="Age">${[["","Every age"],...AGES.map(a=>[a[1],a[1]])].map(([k,t])=>`<button type="button" data-g="${k}" aria-pressed="${k===age}">${t}</button>`).join("")}</div><div id="lres"></div>`;
   listWorks()}catch{el.innerHTML=`<h2>Library</h2><p>The library could not be opened. Check your connection, then reload the page.</p>`}
 }
-async function listWorks(){const m=await META();$("lres").innerHTML=`<div class="works">${m.works.map(w=>filt!=="*"&&w.s!==filt?"":`<button class="row" data-pid="${w.from}"><b>${esc(w.t)}</b><span>${esc(w.a)}, ${esc(w.y)} · ${esc(w.d)}${w.s==="c"&&!/crit/i.test(w.d)?` <em class="tag-c">critic</em>`:""}</span></button>`).join("")}</div>`}
+async function listWorks(){const m=await META();$("lres").innerHTML=`<div class="works">${m.works.map(w=>(filt!=="*"&&w.s!==filt)||(age&&!w.e.startsWith(age))?"":`<button class="row" data-pid="${w.from}"><b>${esc(w.t)}</b><span>${esc(w.a)}, ${esc(w.y)} · ${esc(w.d)}${w.s==="c"&&!/crit/i.test(w.d)?` <em class="tag-c">critic</em>`:""}</span></button>`).join("")}</div>`}
 async function libSearch(){const q=$("lq").value.trim();if(!q)return listWorks();$("lres").innerHTML=`<p class="busy">Searching</p>`;
   try{const ps=await Promise.all((await search(q,{stance:filt,limit:30,perWork:4})).map(passage));const ts=new Set(TX.terms(q));
   $("lres").innerHTML=ps.length?ps.map(p=>{const ws=p.t.split(/\s+/),i=ws.findIndex(w=>TX.terms(w).some(t=>ts.has(t))),a=Math.max(0,i-12);return `<button class="row" data-pid="${p.id}"><b>${esc(p.w.a)}, ${esc(p.w.t)}</b><span>${a?"…":""}${ws.slice(a,a+45).map(w=>TX.terms(w).some(t=>ts.has(t))?`<strong>${esc(w)}</strong>`:esc(w)).join(" ")}…</span></button>`}).join(""):`<p>No passage matches. Try fewer or older words, such as “evil” in place of “suffering”.</p>`}
@@ -202,12 +207,16 @@ async function buildDoc(c){
   return D.Packer.toBlob(doc);
 }
 async function word(btn){
-  const c=S.cur,t=btn.textContent;btn.disabled=true;btn.textContent="Preparing";let m=t;
+  const c=S.cur,lab=btn.lastChild,t=lab.textContent;btn.disabled=true;lab.textContent="Preparing";let m=t;
   try{const dl=await dlP;if(!dl){m="Download not available here";return}
     const data=await buildDoc(c);await dl.save({filename:(parse(c.a).title||"Apologetics").replace(/[^\w\s-]/g,"").trim()+" cheat sheet.docx",data});m="Saved"}
   catch(e){m=e?.code==="declined"?t:e?.code==="host_unavailable"?"Open this page in a browser to save":"Could not save. Try again";if(m!==t)console.error(e)}
-  finally{btn.disabled=false;btn.textContent=m}
+  finally{btn.disabled=false;lab.textContent=m}
 }
+
+function plain(c){const A=parse(c.a),B=parse(c.b),cl=s=>s.replace(/\s*\[S[\d,;\sS]+\]/g,"").replace(/\*/g,""),V=v=>`${v.name} (${v.standing})\n${v.about.map(cl).join("\n")}\nFor:\n${v.for.map(x=>"- "+cl(x.filter(Boolean).join(": "))).join("\n")}\nAgainst:\n${v.against.map(x=>"- "+cl(x.filter(Boolean).join(": "))).join("\n")}\nScripture: ${v.verse.join("; ")}`;
+  return [A.title,"Question: "+c.q,...A.answer.map(cl),"WELL-ESTABLISHED POSITIONS",...A.views.map(V),...(B.views.length?["LESS ACCEPTED VIEWS",...B.views.map(V)]:[])].join("\n\n")}
+async function copy(b){let m="Copied";try{await navigator.clipboard.writeText(plain(S.cur))}catch{m="Could not copy"}b.lastChild.textContent=m}
 
 // ---------- events ----------
 $("qf").addEventListener("submit",e=>{e.preventDefault();ask($("q").value)});
@@ -217,11 +226,12 @@ document.addEventListener("toggle",e=>{const k=e.target.dataset?.k;if(k)S.open[e
 document.addEventListener("submit",e=>{if(e.target.id==="lf"){e.preventDefault();libSearch()}});
 const toggleSide=()=>{if(innerWidth<960){$("side").classList.toggle("open");if($("side").classList.contains("open"))$("sidex").focus();else $("sidebtn")?.focus()}else{const s=$("ask").classList.toggle("solo");$("side").hidden=s;draw()}};
 document.addEventListener("click",async e=>{
+  const ag=e.target.closest("[data-age]");if(ag){age=ag.dataset.age;libBuilt=false;if(location.hash==="#library")drawLibrary();return}
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.ask){$("q").value=d.ask;ask(d.ask,!!d.ctx)}
   else if(d.src)read(S.cur.src[d.src-1]);else if(d.pid)read(+d.pid);else if(d.verse)verse(d.verse);
   else if(b.id==="dx")$("dlg").close();else if(b.id==="sidebtn"||b.id==="sidex")toggleSide();
-  else if(b.id==="stop")S.abort?.abort();else if(b.id==="word")word(b);else if(b.id==="resaved")drawSaved();
+  else if(b.id==="stop")S.abort?.abort();else if(b.id==="word")word(b);else if(b.id==="copy")copy(b);else if(d.g!=null){age=d.g;document.querySelectorAll("[data-g]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.g===age));$("lq").value="";listWorks()}else if(b.id==="resaved")drawSaved();
   else if(d.f){filt=d.f;document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===filt));libSearch()}
   else if(d.saved){show(savedRows[d.saved]);location.hash="ask"}
   else if(d.del){if(b.textContent==="Delete"){b.textContent="Confirm delete";return}const r=savedRows[d.del];b.disabled=true;
