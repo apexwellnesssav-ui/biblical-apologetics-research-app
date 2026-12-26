@@ -33,4 +33,4 @@ Saved answers store passage numbers. Add new works at the end of the list `W` in
 
 - Project Gutenberg books, through the GITenberg copies on GitHub
 - Church fathers from HistoricalChristianFaith/Writings-Database
-- King James Version from scrollmapper/bible_databases
+- Berean Standard Bible (public domain) and King James Version from scrollmapper/bible_databases

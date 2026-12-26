@@ -31,11 +31,11 @@ async function gather(qs,stance,limit){
 
 // ---------- answer format ----------
 const refs=x=>(x||"").replace(/[()]/g,"").split(";").map(s=>s.trim()).filter(Boolean);
-// Modern translations are copyrighted, so they open on Bible Gateway. Only the public-domain KJV is stored in the app.
-const BIBLES={ESV:"English Standard Version",NIV:"New International Version",CSB:"Christian Standard Bible",NLT:"New Living Translation",KJV:"King James Version"};
-let bible="ESV";try{const b=localStorage.getItem("apol-bible");if(BIBLES[b])bible=b}catch{}
+// Verses open in the app in a public-domain translation. The ESV, NIV, CSB and NLT are copyrighted, so those are links.
+const BIBLES={BSB:"Berean Standard Bible",KJV:"King James Version"};
+let bible="BSB";try{const b=localStorage.getItem("apol-bible");if(BIBLES[b])bible=b}catch{}
 const bg=(x,v)=>`https://www.biblegateway.com/passage/?search=${encodeURIComponent(x.replace(/[–—]/g,"-"))}&version=${v}`;
-const vlinks=a=>a.length?`<div class="vs">${a.map(x=>bible==="KJV"?`<button data-verse="${esc(x)}" title="Read ${esc(x)}">${ic("bible")}${esc(x)}</button>`:`<a data-verse="${esc(x)}" href="${esc(bg(x,bible))}" target="_blank" rel="noopener" title="Read ${esc(x)} in the ${bible} on Bible Gateway">${ic("bible")}${esc(x)}</a>`).join("")}</div>`:"";
+const vlinks=a=>a.length?`<div class="vs">${a.map(x=>`<button data-verse="${esc(x)}" title="Read ${esc(x)}">${ic("bible")}${esc(x)}</button>`).join("")}</div>`:"";
 function parse(txt){
   const o={title:"",answer:[],views:[],next:[]};let v=null,mode="";
   for(const l0 of (txt||"").split("\n")){const l=l0.trim();if(!l)continue;
@@ -75,7 +75,6 @@ function draw(){
   <h2>${esc(A.title||c.q)}</h2>${A.title?`<p class="asked">You asked: ${esc(c.q)}</p>`.replace("You asked",c.example?"Example question":"You asked"):""}
   ${c.parent?`<p><button id="back">${ic("back")}Back to: ${esc(parse(c.parent.a).title||c.parent.q)}</button></p>`:""}
   <div class="bar"><button class="sidebtn" id="sidebtn">${ic("fork")}${$("ask").classList.contains("solo")||innerWidth<960?"Show":"Hide"} less accepted views${n?` (${n})`:""}</button>${da&&dbn&&c.a?`${S.nodl?"":`<button id="word">${ic("doc")}Word cheat sheet</button>`}<button id="copy">${ic("copy")}Copy text</button>`:""}${S.busy?`<button id="stop">Stop</button>`:""}</div>
-  <div class="bible"><label for="bible">${ic("bible")}Bible translation</label><select id="bible">${Object.entries(BIBLES).map(([k,t])=>`<option value="${k}" ${k===bible?"selected":""}>${k} – ${t}</option>`).join("")}</select><span>${bible==="KJV"?"Verses open here in the app.":"Verses open on Bible Gateway."}</span></div>
   ${c.status?`<div class="wait" role="status">${GL.rose()}<span>${esc(c.status)}</span></div>`:""}
   ${c.example?`<div class="steps"><div>${ic("ask")}<span><b>Ask anything</b>Type a question or tap one above.</span></div><div>${ic("scale")}<span><b>Weigh each view</b>Open the arguments for and against.</span></div><div>${ic("lib")}<span><b>Check the source</b>Tap a number to read the original passage.</span></div></div><p class="note">Below is an example written in advance. Ask your own question for a live answer.</p>`:""}
   <div class="lead">${A.answer.map(p=>`<p>${rich(p,da)}</p>`).join("")}</div>
@@ -192,13 +191,17 @@ async function read(id){
   catch{dlg("Passage unavailable","","<p>This passage could not be loaded. Check your connection and try again.</p>")}}
 async function verseText(ref){
   const m=ref.trim().match(/^((?:[1-3]|I{1,3})?\s*[A-Za-z ]+?)\s+(\d+)(?::(\d+)(?:\s*[-–]\s*(?:(\d+):)?(\d+))?)?/);if(!m)return null;
-  const K=await get("kjv.json"),books=K.map(x=>x[0]),n=m[1].replace(/^([1-3])\s*/,(x,d)=>"I".repeat(+d)+" ").replace(/^Psalm$/i,"Psalms").replace(/^Revelation.*/i,"Revelation of John").replace(/^Song of Songs$/i,"Song of Solomon").toLowerCase();
+  const K=await get(bible.toLowerCase()+".json"),books=K.map(x=>x[0]),n=m[1].replace(/^([1-3])\s*/,(x,d)=>"I".repeat(+d)+" ").replace(/^Psalm$/i,"Psalms").replace(/^Revelation.*/i,"Revelation of John").replace(/^Song of Songs$/i,"Song of Solomon").toLowerCase();
   const b=books.findIndex(x=>x.toLowerCase()===n);if(b<0)return null;const ch=K[b][1];
   let c=+m[2],v=+(m[3]||1),c2=+(m[4]||c),v2=m[3]?+(m[5]||v):999;const out=[];
-  for(;c<=c2&&ch[c-1];c++,v=1)for(let i=v;i<=(c===c2?Math.min(v2,ch[c-1].length):ch[c-1].length)&&out.length<60;i++)out.push([c+":"+i,ch[c-1][i-1]]);
-  return out.length&&out[0][1]?out:null;
+  for(;c<=c2&&ch[c-1];c++,v=1)for(let i=v;i<=(c===c2?Math.min(v2,ch[c-1].length):ch[c-1].length)&&out.length<180;i++)out.push([c+":"+i,ch[c-1][i-1]]);
+  return out.some(x=>x[1])?out:null;
 }
-async function verse(ref){let r=null;try{r=await verseText(ref)}catch{}dlg(ref,"King James Version",r?r.map(([n,t])=>`<p><b>${n}</b> ${esc(t)}</p>`).join(""):"<p>This reference could not be found here. Try one of the links below.</p>",`<span>Read in: ${["ESV","NIV","CSB","NLT"].map(v=>`<a href="${esc(bg(ref,v))}" target="_blank" rel="noopener">${v}</a>`).join(" · ")}</span>`)}
+async function verse(ref){
+  let r=null;try{r=await verseText(ref)}catch{}
+  const ch=ref.replace(/:.*$/,"");
+  dlg(ref,BIBLES[bible],`<div class="filters" role="group" aria-label="Bible translation">${Object.entries(BIBLES).map(([k,t])=>`<button data-bible="${k}" data-ref="${esc(ref)}" aria-pressed="${k===bible}">${t}</button>`).join("")}</div>`+(r?r.map(([n,t])=>`<p><b>${n}</b> ${t?esc(t):"<em>This verse is not in the main text of this translation.</em>"}</p>`).join(""):"<p>This reference could not be opened. Check your connection, or look it up in your own Bible.</p>"),
+  `${r&&ch!==ref?`<button data-verse="${esc(ch)}">${ic("lib")}Read the whole chapter</button>`:""}<span class="ext">Compare on Bible Gateway (leaves the app): ${["ESV","NIV","CSB","NLT"].map(v=>`<a href="${esc(bg(ref,v))}" target="_blank" rel="noopener">${v}</a>`).join(" · ")}</span>`)}
 
 // ---------- Word cheat sheet ----------
 const loadDocx=()=>window.docx?Promise.resolve():new Promise((r,j)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js";s.onload=r;s.onerror=()=>{s.remove();j(Error("lib"))};document.head.append(s)});
@@ -236,7 +239,6 @@ $("q").addEventListener("input",()=>snap());
 document.addEventListener("input",e=>{if(e.target.id==="fq"){S.fu=e.target.value;snap()}});
 document.addEventListener("keydown",e=>{if(e.target.id==="fq"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(S.fu.trim())ask(S.fu,true)}});
 document.addEventListener("toggle",e=>{const k=e.target.dataset?.k;if(k)S.open[e.target.open?"add":"delete"](k)},true);
-document.addEventListener("change",e=>{if(e.target.id==="bible"){bible=e.target.value;try{localStorage.setItem("apol-bible",bible)}catch{}draw();$("bible").focus()}});
 document.addEventListener("submit",e=>{if(e.target.id==="lf"){e.preventDefault();libSearch()}else if(e.target.id==="ff"){e.preventDefault();if(S.fu.trim())ask(S.fu,true);else $("fq").focus()}});
 const toggleSide=()=>{if(innerWidth<960){$("side").classList.toggle("open");if($("side").classList.contains("open"))$("sidex").focus();else $("sidebtn")?.focus()}else{const s=$("ask").classList.toggle("solo");$("side").hidden=s;draw()}};
 document.addEventListener("click",async e=>{
@@ -245,7 +247,7 @@ document.addEventListener("click",async e=>{
   if(d.ask){if(!d.ctx)$("q").value=d.ask;ask(d.ask,!!d.ctx)}
   else if(b.id==="retry"){const c=S.cur;if(c.parent)S.cur=c.parent;ask(c.q,!!c.parent)}
   else if(b.id==="back"){const p=S.cur.parent;show(p,p.example,p.parent);$("main").scrollIntoView({block:"start"})}
-  else if(d.src)read(S.cur.src[d.src-1]);else if(d.pid)read(+d.pid);else if(d.verse)verse(d.verse);
+  else if(d.src)read(S.cur.src[d.src-1]);else if(d.pid)read(+d.pid);else if(d.verse)verse(d.verse);else if(d.bible){bible=d.bible;try{localStorage.setItem("apol-bible",bible)}catch{}verse(d.ref)}
   else if(b.id==="dx")$("dlg").close();else if(b.id==="sidebtn"||b.id==="sidex")toggleSide();
   else if(b.id==="stop")S.abort?.abort();else if(b.id==="word")word(b);else if(b.id==="copy")copy(b);else if(d.g!=null){age=d.g;document.querySelectorAll("[data-g]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.g===age));$("lq").value="";listWorks()}else if(b.id==="resaved")drawSaved();
   else if(d.f){filt=d.f;document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===filt));libSearch()}

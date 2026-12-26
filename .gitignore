@@ -6,6 +6,7 @@ site/p/
 site/i/
 site/meta.json
 site/kjv.json
+site/bsb.json
 site/example.json
 
 node_modules/

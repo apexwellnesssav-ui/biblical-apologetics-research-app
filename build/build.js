@@ -131,9 +131,10 @@ const sh=Array.from({length:TX.SHARDS},()=>[]);
 for(const [t,a] of idx){if(a.length>P.length*.7)continue;a.shift();sh[TX.shard(t)].push([t,...a])}
 sh.forEach((s,i)=>fs.writeFileSync(`${OUT}/i/${i}.json`,lines(s)));
 fs.writeFileSync(`${OUT}/meta.json`,JSON.stringify({n:P.length,avg:len.reduce((a,b)=>a+b)/len.length,len,works:meta}));
-const kjv=JSON.parse(fs.readFileSync(`${SRC}/bible_tree.json`));const names=[];
-kjv.books.forEach((b,i)=>{names.push([b.name,b.chapters.map(c=>c.verses.map(v=>v.text))])});
-fs.writeFileSync(`${OUT}/kjv.json`,lines(names));
+for(const [src,out] of [["bible_tree","kjv"],["bsb","bsb"]]){
+  const b=JSON.parse(fs.readFileSync(`${SRC}/${src}.json`));
+  fs.writeFileSync(`${OUT}/${out}.json`,lines(b.books.map(b=>[b.name,b.chapters.map(c=>{const a=[];for(const v of c.verses)a[v.verse-1]=v.text;return Array.from(a,t=>t||"")})])));
+}
 const ex=JSON.parse(fs.readFileSync(__dirname+"/example.json"));
 ex.src=ex.src.map(([w,q])=>{const i=P.findIndex(p=>W[p[0]][0].startsWith(w)&&p[2].replace(/\s+/g," ").includes(q));if(i<0)throw Error("example source not found: "+w+" / "+q);return i});
 ex.a=ex.a.join("\n");ex.b=ex.b.join("\n");fs.writeFileSync(`${OUT}/example.json`,JSON.stringify(ex));
